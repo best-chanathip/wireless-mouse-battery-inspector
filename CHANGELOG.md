@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Changed
+
+- Compatibility: the Compx (`25A7:FA7C`) reading has been compared with the vendor app and matches. The vendor app
+  refreshes less often, so it can briefly show an older value.
+
 ## [0.1.2] - 2026-12-28
 
 ### Changed

@@ -9,7 +9,7 @@ Legend: ✅ verified · ⚠️ works with a limitation · ⏳ not yet tested
 | --- | --- | --- | --- | --- | --- |
 | Logitech Bolt | `046D:C548`, interface 2 | `logitech-hidpp` | ✅ exact % via UnifiedBattery (0x1004) | ✅ | Value matched Logi Options+ |
 | Logitech Unifying / Lightspeed | VID `046D`, HID++ long-report collection | `logitech-hidpp` | ⏳ | ⏳ | Same HID++ 2.0 code path; not tested yet |
-| Compx 2.4 GHz receiver | `25A7:FA7C`, interface 1 | `compx` | ⚠️ exact % | ✅ | The receiver keeps answering with the last level after the mouse is switched off, so "offline" cannot be detected yet |
+| Compx 2.4 GHz receiver | `25A7:FA7C`, interface 1 | `compx` | ⚠️ exact %; matched the vendor app (which refreshes less often, so it can briefly show an older value) | ✅ | The receiver keeps answering with the last level after the mouse is switched off, so "offline" cannot be detected yet |
 
 The Compx receiver `25A7:FA7C` ships with mice from several brands (for example LOGA and Fantech models). Other Compx
 receivers (different PIDs) use different layouts and are deliberately **not** contacted until verified.

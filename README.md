@@ -48,7 +48,7 @@ your settings are kept. To remove it: **Settings → Apps → Wireless Mouse Bat
 | --- | --- |
 | Logitech Bolt (`046D:C548`) | ✅ Tested; exact percentage, matches Logi Options+ |
 | Logitech Unifying / Lightspeed | Should work (same HID++ 2.0 protocol), not tested yet |
-| Compx 2.4 GHz receiver (`25A7:FA7C`), used by some LOGA and Fantech mice | ✅ Tested, with one limitation (see [Known limitations](#known-limitations)) |
+| Compx 2.4 GHz receiver (`25A7:FA7C`), used by some LOGA and Fantech mice | ✅ Tested; exact percentage, matches the vendor app, with one limitation (see [Known limitations](#known-limitations)) |
 
 Details: [docs/compatibility.md](docs/compatibility.md). To request a new device,
 [open an issue](https://github.com/best-chanathip/wireless-mouse-battery-inspector/issues).
