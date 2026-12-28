@@ -73,6 +73,45 @@ public class TrayPresentationTests
     }
 
     [Fact]
+    public void TwoCharacterLabelGetsMoreRoomWithoutOverlappingPicture()
+    {
+        var r = Fresh(40);
+        var status = new DeviceStatus(Dev, r, r);
+        var one = TrayPresentation.Layout(Spec(status, label: "M"), 16).ToDictionary(p => p.Kind, p => p.Rect);
+        var two = TrayPresentation.Layout(Spec(status, label: "MX"), 16).ToDictionary(p => p.Kind, p => p.Rect);
+
+        Assert.True(two[TrayPresentation.Part.Label].Width > one[TrayPresentation.Part.Label].Width);
+        Assert.Equal(two[TrayPresentation.Part.Label].Right, two[TrayPresentation.Part.Picture].Left);
+        Assert.Equal(one[TrayPresentation.Part.Number], two[TrayPresentation.Part.Number]);
+    }
+
+    [Theory]
+    [InlineData("K")]
+    [InlineData("MX")]
+    public void BatteryAndLabelUseFullWidthWhenNumberIsHidden(string label)
+    {
+        var r = Fresh(100);
+        var spec = Spec(new DeviceStatus(Dev, r, r), TrayPicture.Battery, number: false, label: label);
+        var parts = TrayPresentation.Layout(spec, 16).ToDictionary(p => p.Kind, p => p.Rect);
+        Assert.True(parts[TrayPresentation.Part.Label].Bottom < parts[TrayPresentation.Part.Picture].Top);
+        Assert.True(parts[TrayPresentation.Part.Picture].Width >= 15);
+
+        using var bitmap = TrayPresentation.RenderBitmap(spec);
+        var pixels = new List<(int X, int Y)>();
+        for (var y = 0; y < bitmap.Height; y++)
+        for (var x = 0; x < bitmap.Width; x++)
+        {
+            var pixel = bitmap.GetPixel(x, y);
+            if (pixel.G > 150 && pixel.G > pixel.R * 2 && pixel.G > pixel.B)
+                pixels.Add((x, y));
+        }
+
+        Assert.NotEmpty(pixels);
+        Assert.True(pixels.Max(p => p.X) - pixels.Min(p => p.X) + 1 >= 12);
+        Assert.True(pixels.Max(p => p.Y) - pixels.Min(p => p.Y) + 1 >= 5);
+    }
+
+    [Fact]
     public void TooltipMentionsStaleValueAndFitsWindowsLimit()
     {
         var tip = TrayPresentation.Tooltip(new string('x', 200), new DeviceStatus(Dev, Offline, Fresh(64)));
@@ -95,6 +134,41 @@ public class TrayPresentationTests
             using var icon = TrayPresentation.Render(Spec(new DeviceStatus(Dev, r, r), pic, number, label) with { Size = size });
             Assert.Equal(size, icon.Width);
         }
+    }
+
+    [Theory]
+    [InlineData(0, 3)]
+    [InlineData(95, 8)]
+    [InlineData(100, 11)]
+    public void NumberRemainsLegibleWithPictureAndLabelAt16Pixels(int percentage, int minimumWidth)
+    {
+        var r = Fresh(percentage);
+        var spec = Spec(new DeviceStatus(Dev, r, r), label: "M");
+        var numberBox = TrayPresentation.Layout(spec, 16).Single(p => p.Kind == TrayPresentation.Part.Number).Rect;
+        using var bitmap = TrayPresentation.RenderBitmap(spec);
+        var color = TrayPresentation.ColorOf(spec.Tone).ToArgb();
+        var pixels = new List<(int X, int Y)>();
+        for (var y = (int)Math.Ceiling(numberBox.Top); y < numberBox.Bottom; y++)
+        for (var x = 0; x < bitmap.Width; x++)
+            if (bitmap.GetPixel(x, y).ToArgb() == color) pixels.Add((x, y));
+
+        Assert.NotEmpty(pixels);
+        Assert.True(pixels.Max(p => p.X) - pixels.Min(p => p.X) + 1 >= minimumWidth);
+        Assert.True(pixels.Max(p => p.Y) - pixels.Min(p => p.Y) + 1 >= 7);
+    }
+
+    [Fact]
+    public void UnknownNumberIsVisibleWithoutPictureOrLabel()
+    {
+        var spec = Spec(new DeviceStatus(Dev, Offline, null), TrayPicture.None);
+        using var bitmap = TrayPresentation.RenderBitmap(spec);
+        var color = TrayPresentation.ColorOf(spec.Tone).ToArgb();
+        var matchingPixels = 0;
+        for (var y = 0; y < bitmap.Height; y++)
+        for (var x = 0; x < bitmap.Width; x++)
+            if (bitmap.GetPixel(x, y).ToArgb() == color) matchingPixels++;
+
+        Assert.True(matchingPixels >= 20);
     }
 
     [Fact]

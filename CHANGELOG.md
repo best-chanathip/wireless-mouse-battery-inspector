@@ -6,8 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-28
+
 ### Changed
 
+- Tray percentages use a sharper, larger pixel font, and short names use the available space more effectively.
+- Tray icons have less padding; with the number hidden, the short name appears above a larger battery picture.
 - Compatibility: the Compx (`25A7:FA7C`) reading has been compared with the vendor app and matches. The vendor app
   refreshes less often, so it can briefly show an older value.
 
@@ -67,7 +71,8 @@ First release.
 - Compx receivers keep reporting the last level after the mouse is switched off, so "offline" is not detected.
 - The installer has not been tested end-to-end.
 
-[Unreleased]: https://github.com/best-chanathip/wireless-mouse-battery-inspector/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/best-chanathip/wireless-mouse-battery-inspector/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/best-chanathip/wireless-mouse-battery-inspector/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/best-chanathip/wireless-mouse-battery-inspector/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/best-chanathip/wireless-mouse-battery-inspector/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/best-chanathip/wireless-mouse-battery-inspector/releases/tag/v0.1.0

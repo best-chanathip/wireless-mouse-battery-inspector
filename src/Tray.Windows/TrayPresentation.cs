@@ -10,7 +10,7 @@ internal enum IconTone { Green, Yellow, Orange, Red, Charging, Inactive, Neutral
 
 /// <summary>
 /// What a device icon shows. Number/Label null = hidden. Equal values render identical icons (used to skip redraws).
-/// Layout: [Label][Picture] on top, Number below; any element may be absent.
+/// Layout adapts to the visible elements and picture shape.
 /// </summary>
 internal readonly record struct IconSpec(string? Number, string? Label, int? Level, IconTone Tone, TrayPicture Picture, int Size);
 
@@ -19,6 +19,22 @@ internal static class TrayPresentation
     public const int MaxTooltipLength = 127;
     private static readonly Color TileColor = Color.FromArgb(235, 28, 28, 28);
     private static readonly Color LabelColor = Color.FromArgb(235, 235, 235);
+    // Three columns by seven rows, with a blank column between glyphs.
+    private static readonly string[] NumberGlyphs =
+    [
+        "111101101101101101111", // 0
+        "010110010010010010111", // 1
+        "111001001111100100111", // 2
+        "111001001111001001111", // 3
+        "101101101111001001001", // 4
+        "111100100111001001111", // 5
+        "111100100111101101111", // 6
+        "111001001010010010010", // 7
+        "111101101111101101111", // 8
+        "111101101111001001111", // 9
+        "111001001010010000010", // ?
+        "000000000111000000000", // -
+    ];
 
     public static IconSpec SpecFor(DeviceStatus s, TrayPicture picture, bool showNumber, string? label, bool colorCoded, int size)
     {
@@ -136,8 +152,8 @@ internal static class TrayPresentation
         {
             switch (kind)
             {
-                case Part.Label: DrawText(g, spec.Label!, LabelColor, rect); break;
-                case Part.Number: DrawText(g, spec.Number!, color, rect); break;
+                case Part.Label: DrawLabel(g, spec.Label!, LabelColor, rect); break;
+                case Part.Number: DrawNumber(g, spec.Number!, color, rect); break;
                 case Part.Picture when spec.Picture == TrayPicture.Mouse: DrawMouse(g, spec.Level, color, rect); break;
                 case Part.Picture: DrawBattery(g, spec.Level, color, rect); break;
             }
@@ -149,7 +165,7 @@ internal static class TrayPresentation
 
     internal static IEnumerable<(Part Kind, RectangleF Rect)> Layout(IconSpec spec, int size)
     {
-        var inset = Math.Max(1f, size / 16f);
+        var inset = size / 32f;
         var c = RectangleF.Inflate(new RectangleF(0, 0, size, size), -inset, -inset);
         var hasPic = spec.Picture != TrayPicture.None;
         var hasLabel = spec.Label is not null;
@@ -170,7 +186,15 @@ internal static class TrayPresentation
 
         if (hasLabel && hasPic)
         {
-            var labelW = top.Width * 0.45f;
+            if (!hasNum && spec.Picture == TrayPicture.Battery)
+            {
+                var gap = size / 16f;
+                var labelH = (top.Height - gap) * 0.46f;
+                yield return (Part.Label, new RectangleF(top.X, top.Y, top.Width, labelH));
+                yield return (Part.Picture, new RectangleF(top.X, top.Y + labelH + gap, top.Width, top.Height - labelH - gap));
+                yield break;
+            }
+            var labelW = top.Width * (spec.Label!.Length > 1 ? 0.6f : 0.4f);
             yield return (Part.Label, new RectangleF(top.X, top.Y, labelW, top.Height));
             yield return (Part.Picture, new RectangleF(top.X + labelW, top.Y, top.Width - labelW, top.Height));
         }
@@ -182,6 +206,23 @@ internal static class TrayPresentation
         {
             yield return (Part.Picture, top);
         }
+    }
+
+    private static void DrawLabel(Graphics g, string text, Color color, RectangleF box)
+    {
+        using var path = new GraphicsPath();
+        using var font = new FontFamily("Segoe UI");
+        path.AddString(text, font, (int)FontStyle.Bold, 100, PointF.Empty, StringFormat.GenericTypographic);
+        var bounds = path.GetBounds();
+        if (bounds.Width <= 0 || bounds.Height <= 0) return;
+
+        var scale = Math.Min(box.Width / bounds.Width, box.Height / bounds.Height);
+        var x = box.X + (box.Width - bounds.Width * scale) / 2f - bounds.X * scale;
+        var y = box.Y + (box.Height - bounds.Height * scale) / 2f - bounds.Y * scale;
+        using var transform = new Matrix(scale, 0, 0, scale, x, y);
+        path.Transform(transform);
+        using var brush = new SolidBrush(color);
+        g.FillPath(brush, path);
     }
 
     private static void DrawText(Graphics g, string text, Color color, RectangleF box)
@@ -202,6 +243,43 @@ internal static class TrayPresentation
         using (font)
         using (var brush = new SolidBrush(color))
             g.DrawString(text, font, brush, box.X + (box.Width - m.Width) / 2f, box.Y + (box.Height - m.Height) / 2f, format);
+    }
+
+    private static void DrawNumber(Graphics g, string text, Color color, RectangleF box)
+    {
+        // A tiny pixel font remains legible where normal font metrics waste much of a 16 px tray icon.
+        var indices = text.Select(c => c switch
+        {
+            >= '0' and <= '9' => c - '0',
+            '?' => 10,
+            '-' => 11,
+            _ => -1,
+        }).ToArray();
+        if (indices.Any(i => i < 0) || indices.Length == 0)
+        {
+            DrawText(g, text, color, box);
+            return;
+        }
+
+        var columns = indices.Length * 4 - 1;
+        var scale = Math.Min(box.Width / columns, box.Height / 7f);
+        var left = box.X + (box.Width - columns * scale) / 2f;
+        var top = box.Y + (box.Height - 7 * scale) / 2f;
+        var state = g.Save();
+        g.SmoothingMode = SmoothingMode.None;
+        using var brush = new SolidBrush(color);
+        for (var n = 0; n < indices.Length; n++)
+        for (var y = 0; y < 7; y++)
+        for (var x = 0; x < 3; x++)
+        {
+            if (NumberGlyphs[indices[n]][y * 3 + x] != '1') continue;
+            var x1 = (int)MathF.Round(left + (n * 4 + x) * scale);
+            var x2 = (int)MathF.Round(left + (n * 4 + x + 1) * scale);
+            var y1 = (int)MathF.Round(top + y * scale);
+            var y2 = (int)MathF.Round(top + (y + 1) * scale);
+            g.FillRectangle(brush, x1, y1, x2 - x1, y2 - y1);
+        }
+        g.Restore(state);
     }
 
     /// <summary>Upright mouse outline filled from the bottom according to the level.</summary>

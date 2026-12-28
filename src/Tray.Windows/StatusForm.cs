@@ -30,7 +30,7 @@ internal sealed class StatusForm : Form
     private readonly NumericUpDown _interval = new() { Minimum = AppConfig.MinPollIntervalSeconds, Maximum = AppConfig.MaxPollIntervalSeconds, Width = 80 };
     private readonly ComboBox _picture = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 160 };
     private readonly CheckBox _showPct = new() { Text = "Show percentage number (below the picture)", AutoSize = true };
-    private readonly CheckBox _showShort = new() { Text = "Show short name next to the picture", AutoSize = true };
+    private readonly CheckBox _showShort = new() { Text = "Show short name on tray icon", AutoSize = true };
     private readonly CheckBox _colored = new() { Text = "Color by level (green > 75 · yellow > 50 · orange > 25 · red ≤ 25 · blue = charging)", AutoSize = true };
     private readonly CheckBox _startup = new() { Text = "Start with Windows", AutoSize = true };
     private readonly Label _footer = new() { AutoSize = false, AutoEllipsis = true, Dock = DockStyle.Fill, Height = 22, ForeColor = SystemColors.GrayText, TextAlign = ContentAlignment.MiddleLeft };

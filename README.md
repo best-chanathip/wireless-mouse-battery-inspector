@@ -7,9 +7,9 @@ keeping each vendor's software running.
 
 | Mouse picture + tooltip | Number only | Short name + picture |
 | --- | --- | --- |
-| ![Mouse icon with tooltip](docs/images/tray-mouse-tooltip.png) | ![Number-only icons](docs/images/tray-number-only.png) | ![Short name next to the mouse](docs/images/tray-short-name.png) |
+| ![Mouse icon with tooltip](docs/images/tray-mouse-tooltip.png) | ![Number-only icons](docs/images/tray-number-only.png) | ![Short name with the mouse](docs/images/tray-short-name.png) |
 
-> **Status: 0.1.2.** Windows only, mice on USB 2.4 GHz receivers. See [CHANGELOG.md](CHANGELOG.md).
+> **Status: 0.1.3.** Windows only, mice on USB 2.4 GHz receivers. See [CHANGELOG.md](CHANGELOG.md).
 >
 > Repository: <https://github.com/best-chanathip/wireless-mouse-battery-inspector> · [Issues](https://github.com/best-chanathip/wireless-mouse-battery-inspector/issues) · [Releases](https://github.com/best-chanathip/wireless-mouse-battery-inspector/releases)
 
@@ -112,15 +112,15 @@ an artifact.
 - Settings:
   - **Picture on tray icon:** Mouse, Battery or None (number only).
   - **Show percentage number:** shows the number below the picture.
-  - **Show short name:** shows the short name next to the picture.
+  - **Show short name:** shows the short name with the picture.
   - **Color by level**, **Refresh every (seconds)**, **Start with Windows**.
 - Changes apply immediately and are saved to `%LOCALAPPDATA%\WirelessMouseBatteryHub\config.json`.
 - Only one copy runs at a time; starting it again just opens the window.
 
 Command-line switches: `--startup` (start in the tray without opening the window) and `--exit` (close a running copy).
 
-At 100 % display scaling, tray icons are only 16 px, so "picture + number" is very small. If you mainly want the
-number, choose *Picture: None*. The tooltip always shows the full details.
+At 100 % display scaling, Windows limits tray icons to 16 px. The number uses a crisp, space-efficient font;
+choose *Picture: None* and turn off *Show short name* for the largest number. The tooltip always shows the full details.
 
 ## Diagnostic CLI
 
