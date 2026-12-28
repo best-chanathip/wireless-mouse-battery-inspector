@@ -9,22 +9,24 @@ keeping each vendor's software running.
 | --- | --- | --- |
 | ![Mouse icon with tooltip](docs/images/tray-mouse-tooltip.png) | ![Number-only icons](docs/images/tray-number-only.png) | ![Short name next to the mouse](docs/images/tray-short-name.png) |
 
-> **Status: 0.1.1.** Windows only, mice on USB 2.4 GHz receivers. See [CHANGELOG.md](CHANGELOG.md).
+> **Status: 0.1.2.** Windows only, mice on USB 2.4 GHz receivers. See [CHANGELOG.md](CHANGELOG.md).
 >
 > Repository: <https://github.com/best-chanathip/wireless-mouse-battery-inspector> · [Issues](https://github.com/best-chanathip/wireless-mouse-battery-inspector/issues) · [Releases](https://github.com/best-chanathip/wireless-mouse-battery-inspector/releases)
 
-## Download
+## Download & install
 
-Get the latest version from **[Releases](https://github.com/best-chanathip/wireless-mouse-battery-inspector/releases/latest)**:
+1. Download **`WirelessMouseBatteryHub-<version>-setup.exe`** from the
+   **[latest release](https://github.com/best-chanathip/wireless-mouse-battery-inspector/releases/latest)**.
+2. Run it. If Windows SmartScreen says "Windows protected your PC", click **More info → Run anyway**
+   (the installer is not code-signed yet).
+3. Keep **"Start automatically when I sign in to Windows"** ticked if you want it running after every restart
+   (you can change this later in the app).
 
-| File | What it is |
-| --- | --- |
-| `WirelessMouseBatteryHub-<version>-setup.exe` | Installer: per user, no admin rights, Start menu entry, optional start with Windows |
-| `WirelessMouseBatteryHub-<version>-win-x64-portable.exe` | Single exe; nothing to install, just run it |
-| `SHA256SUMS.txt` | Checksums to verify the downloads |
+That's it. The app is installed for your user account (no admin rights, no .NET needed), appears in the Start menu
+and starts with Windows if you chose that. You can delete the setup file afterwards. To update, run the newer setup;
+your settings are kept. To remove it: **Settings → Apps → Wireless Mouse Battery Hub → Uninstall**.
 
-No .NET installation is needed. The files are not code-signed yet, so Windows SmartScreen may show
-"Windows protected your PC" the first time. Click **More info → Run anyway**.
+`SHA256SUMS.txt` in the release lets you verify the download.
 
 ## Features
 
@@ -74,10 +76,10 @@ area (`^`); drag them onto the taskbar to keep them visible.
 ### Build a standalone app or installer
 
 ```powershell
-# Portable exe in artifacts\release (no .NET install needed)
+# Portable exe in artifacts\release, for local testing (no .NET install needed)
 powershell -ExecutionPolicy Bypass -File installer\build.ps1 -PublishOnly
 
-# Portable exe + installer + SHA256SUMS.txt in artifacts\release (requires Inno Setup 6)
+# Installer + SHA256SUMS.txt in artifacts\release (requires Inno Setup 6)
 powershell -ExecutionPolicy Bypass -File installer\build.ps1
 ```
 
@@ -95,7 +97,7 @@ stops the app, removes the startup entry and asks whether to keep your settings.
    git push origin main vX.Y.Z
    ```
 
-The [Release workflow](.github/workflows/release.yml) runs the tests, builds the portable exe and the installer, and
+The [Release workflow](.github/workflows/release.yml) runs the tests, builds the installer, and
 publishes a GitHub release. It fails if the tag doesn't match `Directory.Build.props` or the changelog section is
 missing. To build the files without publishing, run the workflow manually from the *Actions* tab and download them as
 an artifact.

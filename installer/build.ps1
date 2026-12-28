@@ -1,7 +1,7 @@
 # Builds release artifacts for Wireless Mouse Battery Hub.
 #   artifacts\publish\   self-contained single-file exe
 #   artifacts\installer\ Inno Setup installer (unless -PublishOnly)
-#   artifacts\release\   versioned files to upload + SHA256SUMS.txt
+#   artifacts\release\   files to upload: the installer + SHA256SUMS.txt (with -PublishOnly: a portable exe for local testing)
 # Usage: powershell -ExecutionPolicy Bypass -File installer\build.ps1 [-Version X.Y.Z] [-PublishOnly]
 # Version defaults to <Version> in Directory.Build.props.
 param([string]$Version, [switch]$PublishOnly)
@@ -23,9 +23,12 @@ dotnet publish (Join-Path $root "src\Tray.Windows\PeripheralBattery.Tray.Windows
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed" }
 
 New-Item -ItemType Directory -Force $release | Out-Null
-Copy-Item (Join-Path $publish "WirelessMouseBatteryHub.exe") (Join-Path $release "WirelessMouseBatteryHub-$Version-win-x64-portable.exe")
 
-if (-not $PublishOnly) {
+if ($PublishOnly) {
+    # Local testing only; releases ship just the installer.
+    Copy-Item (Join-Path $publish "WirelessMouseBatteryHub.exe") (Join-Path $release "WirelessMouseBatteryHub-$Version-win-x64-portable.exe")
+}
+else {
     $iscc = @(
         "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
         "$env:ProgramFiles\Inno Setup 6\ISCC.exe",

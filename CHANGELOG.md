@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-28
+
+### Changed
+
+- Releases ship a single installer (`WirelessMouseBatteryHub-<version>-setup.exe`) instead of an installer plus a
+  portable exe, so every user gets an installed app with a Start menu entry and an uninstaller.
+- The installer's "Start automatically when I sign in to Windows" option is now ticked by default (it can still be
+  unticked during setup or changed later in the app).
+- README and release notes explain installing, updating and uninstalling.
+
 ## [0.1.1] - 2026-12-28
 
 ### Added
@@ -52,6 +62,7 @@ First release.
 - Compx receivers keep reporting the last level after the mouse is switched off, so "offline" is not detected.
 - The installer has not been tested end-to-end.
 
-[Unreleased]: https://github.com/best-chanathip/wireless-mouse-battery-inspector/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/best-chanathip/wireless-mouse-battery-inspector/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/best-chanathip/wireless-mouse-battery-inspector/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/best-chanathip/wireless-mouse-battery-inspector/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/best-chanathip/wireless-mouse-battery-inspector/releases/tag/v0.1.0

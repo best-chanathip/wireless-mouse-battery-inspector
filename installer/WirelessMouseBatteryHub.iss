@@ -36,7 +36,8 @@ CloseApplications=yes
 RestartApplications=no
 
 [Tasks]
-Name: "startup"; Description: "Start automatically when I sign in to Windows"; Flags: unchecked
+; Checked by default; the user can untick it here or change it later in the app.
+Name: "startup"; Description: "Start automatically when I sign in to Windows"
 
 [Files]
 Source: "{#PublishDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs

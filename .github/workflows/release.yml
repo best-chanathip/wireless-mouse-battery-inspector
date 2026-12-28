@@ -58,8 +58,10 @@ jobs:
           $end = [Array]::FindIndex($lines, $start + 1, [Predicate[string]]{ param($l) $l.StartsWith('## ') -or ($l.StartsWith('[') -and $l.Contains(']: ')) })
           if ($end -lt 0) { $end = $lines.Length }
           $notes = $lines[($start + 1)..($end - 1)]
-          $notes += '', '---', '**Downloads:** the `-setup.exe` installs per user (no admin); the `-portable.exe` runs without installing.',
-                    'The files are not code-signed yet, so Windows SmartScreen may warn on first run (More info → Run anyway). Verify with `SHA256SUMS.txt`.'
+          $notes += '', '---',
+                    '**Install:** download `WirelessMouseBatteryHub-<version>-setup.exe` and run it. It installs per user (no admin rights), adds a Start menu entry and an uninstaller, and by default starts automatically when you sign in to Windows (you can untick this during setup or change it later in the app). You can delete the setup file afterwards. Installing a new version over an old one keeps your settings.',
+                    '',
+                    'The installer is not code-signed yet, so Windows SmartScreen may warn the first time (**More info → Run anyway**). Verify the download with `SHA256SUMS.txt`.'
           Set-Content artifacts/release-notes.md ($notes -join "`n")
 
       - uses: actions/upload-artifact@v4
