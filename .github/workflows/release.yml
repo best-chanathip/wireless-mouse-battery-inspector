@@ -1,0 +1,78 @@
+name: Release
+
+# Push a tag vX.Y.Z (matching <Version> in Directory.Build.props) to publish a GitHub release.
+# Run manually (workflow_dispatch) to build and download the artifacts without publishing.
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Read version
+        id: version
+        shell: pwsh
+        run: |
+          $v = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and "v$v" -ne $env:GITHUB_REF_NAME) {
+            throw "Tag $env:GITHUB_REF_NAME does not match version $v in Directory.Build.props"
+          }
+          "version=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Test
+        run: dotnet test -c Release
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup --no-progress -y
+          }
+
+      - name: Build exe and installer
+        shell: pwsh
+        run: ./installer/build.ps1 -Version ${{ steps.version.outputs.version }}
+
+      - name: Extract release notes from CHANGELOG.md
+        shell: pwsh
+        run: |
+          $v = '${{ steps.version.outputs.version }}'
+          $lines = Get-Content CHANGELOG.md
+          $start = [Array]::FindIndex($lines, [Predicate[string]]{ param($l) $l.StartsWith("## [$v]") })
+          if ($start -lt 0) { throw "CHANGELOG.md has no section for $v" }
+          $end = [Array]::FindIndex($lines, $start + 1, [Predicate[string]]{ param($l) $l.StartsWith('## ') -or ($l.StartsWith('[') -and $l.Contains(']: ')) })
+          if ($end -lt 0) { $end = $lines.Length }
+          $notes = $lines[($start + 1)..($end - 1)]
+          $notes += '', '---', '**Downloads:** the `-setup.exe` installs per user (no admin); the `-portable.exe` runs without installing.',
+                    'The files are not code-signed yet, so Windows SmartScreen may warn on first run (More info → Run anyway). Verify with `SHA256SUMS.txt`.'
+          Set-Content artifacts/release-notes.md ($notes -join "`n")
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WirelessMouseBatteryHub-${{ steps.version.outputs.version }}
+          path: artifacts/release/*
+
+      - name: Publish GitHub release
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$env:GITHUB_REF_NAME" (Get-ChildItem artifacts/release/*).FullName
+          --title "Wireless Mouse Battery Hub ${{ steps.version.outputs.version }}"
+          --notes-file artifacts/release-notes.md

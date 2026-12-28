@@ -1,25 +1,43 @@
-# Publishes a self-contained win-x64 build and compiles the Inno Setup installer.
-# Usage: powershell -ExecutionPolicy Bypass -File installer\build.ps1 [-Version 0.1.0] [-PublishOnly]
-param([string]$Version = "0.1.0", [switch]$PublishOnly)
+# Builds release artifacts for Wireless Mouse Battery Hub.
+#   artifacts\publish\   self-contained single-file exe
+#   artifacts\installer\ Inno Setup installer (unless -PublishOnly)
+#   artifacts\release\   versioned files to upload + SHA256SUMS.txt
+# Usage: powershell -ExecutionPolicy Bypass -File installer\build.ps1 [-Version X.Y.Z] [-PublishOnly]
+# Version defaults to <Version> in Directory.Build.props.
+param([string]$Version, [switch]$PublishOnly)
 $ErrorActionPreference = "Stop"
 $root = Split-Path $PSScriptRoot -Parent
-$publish = Join-Path $root "artifacts\publish"
+if (-not $Version) { $Version = ([xml](Get-Content (Join-Path $root "Directory.Build.props"))).Project.PropertyGroup.Version }
+if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw "Invalid version '$Version'" }
+Write-Host "Building version $Version"
 
-if (Test-Path $publish) { Remove-Item $publish -Recurse -Force }
+$publish = Join-Path $root "artifacts\publish"
+$installerOut = Join-Path $root "artifacts\installer"
+$release = Join-Path $root "artifacts\release"
+foreach ($d in $publish, $installerOut, $release) { if (Test-Path $d) { Remove-Item $d -Recurse -Force } }
+
 dotnet publish (Join-Path $root "src\Tray.Windows\PeripheralBattery.Tray.Windows.csproj") `
     -c Release -r win-x64 --self-contained true `
     -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none `
     -p:Version=$Version -o $publish
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed" }
-if ($PublishOnly) { Get-ChildItem $publish | Select-Object Name, Length; return }
 
-$iscc = @(
-    "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
-    "$env:ProgramFiles\Inno Setup 6\ISCC.exe",
-    "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
-) | Where-Object { Test-Path $_ } | Select-Object -First 1
-if (-not $iscc) { throw "Inno Setup 6 not found. Install it (e.g. winget install JRSoftware.InnoSetup) or use -PublishOnly." }
+New-Item -ItemType Directory -Force $release | Out-Null
+Copy-Item (Join-Path $publish "WirelessMouseBatteryHub.exe") (Join-Path $release "WirelessMouseBatteryHub-$Version-win-x64-portable.exe")
 
-& $iscc "/DAppVersion=$Version" "/DPublishDir=$publish" (Join-Path $PSScriptRoot "WirelessMouseBatteryHub.iss")
-if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
-Get-ChildItem (Join-Path $root "artifacts\installer") -Filter *.exe | Select-Object FullName, Length
+if (-not $PublishOnly) {
+    $iscc = @(
+        "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+        "$env:ProgramFiles\Inno Setup 6\ISCC.exe",
+        "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
+    ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if (-not $iscc) { throw "Inno Setup 6 not found. Install it (e.g. winget install JRSoftware.InnoSetup) or use -PublishOnly." }
+
+    & $iscc "/Q" "/DAppVersion=$Version" "/DPublishDir=$publish" (Join-Path $PSScriptRoot "WirelessMouseBatteryHub.iss")
+    if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
+    Copy-Item (Join-Path $installerOut "WirelessMouseBatteryHub-$Version-setup.exe") $release
+}
+
+$sums = Get-ChildItem $release -Filter *.exe | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)" }
+Set-Content (Join-Path $release "SHA256SUMS.txt") $sums
+Get-ChildItem $release | Select-Object Name, Length

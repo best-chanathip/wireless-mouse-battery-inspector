@@ -6,6 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-28
+
+### Added
+
+- Automated GitHub release pipeline (`.github/workflows/release.yml`): pushing a `vX.Y.Z` tag runs the tests, builds
+  the portable exe and the installer, and publishes them with `SHA256SUMS.txt` as a GitHub release.
+- Download section in the README linking to the latest release.
+
+### Changed
+
+- The product version now lives in one place, `Directory.Build.props`. `installer/build.ps1` reads it from there and
+  writes versioned release files to `artifacts/release`.
+
 ## [0.1.0] - 2026-12-28
 
 First release.
@@ -39,5 +52,6 @@ First release.
 - Compx receivers keep reporting the last level after the mouse is switched off, so "offline" is not detected.
 - The installer has not been tested end-to-end.
 
-[Unreleased]: https://github.com/best-chanathip/wireless-mouse-battery-inspector/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/best-chanathip/wireless-mouse-battery-inspector/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/best-chanathip/wireless-mouse-battery-inspector/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/best-chanathip/wireless-mouse-battery-inspector/releases/tag/v0.1.0
