@@ -1,0 +1,43 @@
+# Changelog
+
+All notable changes to this project are documented here.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-28
+
+First release.
+
+### Added
+
+- **Tray app** (`WirelessMouseBatteryHub.exe`) with one tray icon per mouse:
+  - picture: mouse (filled by level), battery or none; optional percentage number below the picture;
+  - optional per-device short name (up to 2 characters, defaults to the first letter of the model);
+  - colors by level: 76–100 green, 51–75 yellow, 26–50 orange, 0–25 red, blue while charging,
+    grey for stale/offline values (last known value kept, never shown as 0 %);
+  - tooltip with name, level and status.
+- **Main window** with live device list, per-device icon visibility, short name and number override,
+  icon previews and settings (picture, number, short name, colors, refresh interval, start with Windows).
+- **Background monitoring**: configurable refresh interval, per-device timeout and backoff, hot-plug detection,
+  periodic rediscovery, failure isolation between providers.
+- **Battery providers**:
+  - Logitech HID++ 2.0 receivers (UnifiedBattery 0x1004, BatteryStatus 0x1000, BatteryVoltage 0x1001);
+  - Compx 2.4 GHz receiver `25A7:FA7C`.
+- **Settings** saved to `%LOCALAPPDATA%\WirelessMouseBatteryHub\config.json` with schema versioning, migration and
+  backup of unreadable files.
+- **Start with Windows** via a per-user registry entry that follows the Task Manager startup toggle.
+- **Single instance**: a second launch opens the existing window; `--startup` and `--exit` switches.
+- **Diagnostic CLI** (`scan`, `read`, `read --json`, `watch`, `probe-compx`).
+- **Installer script** (Inno Setup, per-user, no admin) and self-contained publish script.
+- App icon in all common sizes.
+- Unit tests with simulated devices, plus requirements, protocol and compatibility documentation.
+
+### Known issues
+
+- Compx receivers keep reporting the last level after the mouse is switched off, so "offline" is not detected.
+- The installer has not been tested end-to-end.
+
+[Unreleased]: https://github.com/best-chanathip/wireless-mouse-battery-inspector/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/best-chanathip/wireless-mouse-battery-inspector/releases/tag/v0.1.0

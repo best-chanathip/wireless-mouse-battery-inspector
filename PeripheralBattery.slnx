@@ -1,0 +1,33 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Application/">
+    <Project Path="src/Application/PeripheralBattery.Application.csproj" />
+  </Folder>
+  <Folder Name="/src/Cli/">
+    <Project Path="src/Cli/PeripheralBattery.Cli.csproj" />
+  </Folder>
+  <Folder Name="/src/Core/">
+    <Project Path="src/Core/PeripheralBattery.Core.csproj" />
+  </Folder>
+  <Folder Name="/src/Infrastructure/">
+    <Project Path="src/Infrastructure/PeripheralBattery.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Platforms/" />
+  <Folder Name="/src/Platforms/Windows/">
+    <Project Path="src/Platforms/Windows/PeripheralBattery.Platforms.Windows.csproj" />
+  </Folder>
+  <Folder Name="/src/Providers/" />
+  <Folder Name="/src/Providers/Compx/">
+    <Project Path="src/Providers/Compx/PeripheralBattery.Providers.Compx.csproj" />
+  </Folder>
+  <Folder Name="/src/Providers/Logitech/">
+    <Project Path="src/Providers/Logitech/PeripheralBattery.Providers.Logitech.csproj" />
+  </Folder>
+  <Folder Name="/src/Tray.Windows/">
+    <Project Path="src/Tray.Windows/PeripheralBattery.Tray.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/" />
+  <Folder Name="/tests/Unit/">
+    <Project Path="tests/Unit/PeripheralBattery.Tests.Unit.csproj" />
+  </Folder>
+</Solution>

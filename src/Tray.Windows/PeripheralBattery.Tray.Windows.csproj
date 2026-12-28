@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Application\PeripheralBattery.Application.csproj" />
+    <ProjectReference Include="..\Infrastructure\PeripheralBattery.Infrastructure.csproj" />
+    <ProjectReference Include="..\Providers\Logitech\PeripheralBattery.Providers.Logitech.csproj" />
+    <ProjectReference Include="..\Providers\Compx\PeripheralBattery.Providers.Compx.csproj" />
+    <ProjectReference Include="..\Platforms\Windows\PeripheralBattery.Platforms.Windows.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>WirelessMouseBatteryHub</AssemblyName>
+    <RootNamespace>PeripheralBattery.Tray.Windows</RootNamespace>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <Product>Wireless Mouse Battery Hub</Product>
+    <AssemblyTitle>Wireless Mouse Battery Hub</AssemblyTitle>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\app.ico" LogicalName="app.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PeripheralBattery.Tests.Unit" />
+  </ItemGroup>
+
+</Project>
