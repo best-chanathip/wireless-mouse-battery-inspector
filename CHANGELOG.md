@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-31
+
+### Added
+
+- Low-battery Windows notifications with a configurable threshold (main window → *Windows notification when battery
+  is at or below N %*) and a **Test** button. One alert per discharge; not shown while charging or for mice hidden
+  from the tray.
+
 ## [0.1.3] - 2026-12-28
 
 ### Changed
@@ -71,7 +79,8 @@ First release.
 - Compx receivers keep reporting the last level after the mouse is switched off, so "offline" is not detected.
 - The installer has not been tested end-to-end.
 
-[Unreleased]: https://github.com/best-chanathip/wireless-mouse-battery-inspector/compare/v0.1.3...HEAD
+[Unreleased]: https://github.com/best-chanathip/wireless-mouse-battery-inspector/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/best-chanathip/wireless-mouse-battery-inspector/compare/v0.1.3...v0.2.0
 [0.1.3]: https://github.com/best-chanathip/wireless-mouse-battery-inspector/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/best-chanathip/wireless-mouse-battery-inspector/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/best-chanathip/wireless-mouse-battery-inspector/compare/v0.1.0...v0.1.1

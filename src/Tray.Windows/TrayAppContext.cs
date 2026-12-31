@@ -20,6 +20,7 @@ internal sealed class TrayAppContext : ApplicationContext
     private readonly ContextMenuStrip _menu;
     private readonly NotifyIcon _appIcon;
     private readonly Dictionary<string, (NotifyIcon Icon, IconSpec Spec)> _deviceIcons = new();
+    private readonly LowBatteryAlerts _alerts = new();
     private StatusForm? _form;
     private bool _exiting;
 
@@ -50,6 +51,7 @@ internal sealed class TrayAppContext : ApplicationContext
             Visible = true,
         };
         _appIcon.MouseClick += OnIconClick;
+        _appIcon.BalloonTipClicked += (_, _) => ShowStatusWindow();
 
         _monitor.Start();
         if (openWindow) ShowStatusWindow();
@@ -118,6 +120,14 @@ internal sealed class TrayAppContext : ApplicationContext
 
     public void RefreshNow() => _monitor.RefreshNow();
 
+    /// <summary>Shows a sample notification so the user can check that Windows (Focus assist, app settings) lets it through.</summary>
+    public void ShowTestNotification()
+    {
+        var icon = _deviceIcons.Values.Select(e => e.Icon).FirstOrDefault() ?? _appIcon;
+        icon.ShowBalloonTip(5000, "Test notification",
+            $"Low-battery alerts appear like this when a mouse drops to {Config.Notifications.LowBatteryThreshold}% or below.", ToolTipIcon.Info);
+    }
+
     public void ShowStatusWindow()
     {
         if (_form is null || _form.IsDisposed)
@@ -184,6 +194,7 @@ internal sealed class TrayAppContext : ApplicationContext
             {
                 var ni = new NotifyIcon { ContextMenuStrip = _menu };
                 ni.MouseClick += OnIconClick;
+                ni.BalloonTipClicked += (_, _) => ShowStatusWindow();
                 entry = (ni, default);
             }
             if (entry.Spec != spec)
@@ -208,6 +219,15 @@ internal sealed class TrayAppContext : ApplicationContext
         _appIcon.Text = snapshot.Devices.Count == 0
             ? $"{AppInfo.Name}\nNo supported devices found"
             : $"{AppInfo.Name}\nAll device icons hidden";
+
+        // On Windows 10/11 a NotifyIcon balloon is shown as a toast and kept in the notification center.
+        foreach (var alert in _alerts.Evaluate(snapshot, Config))
+        {
+            if (!_deviceIcons.TryGetValue(alert.Status.Device.DeviceId, out var entry)) continue;
+            entry.Icon.ShowBalloonTip(10000, $"Low battery: {DisplayName(alert.Status.Device)}",
+                $"{TrayPresentation.BatteryText(alert.Status.Current)} left (alert at {alert.Threshold}% or below). Time to charge.",
+                ToolTipIcon.Warning);
+        }
 
         if (_form is { IsDisposed: false }) _form.UpdateStatuses(snapshot);
     }

@@ -9,7 +9,7 @@ keeping each vendor's software running.
 | --- | --- | --- |
 | ![Mouse icon with tooltip](docs/images/tray-mouse-tooltip.png) | ![Number-only icons](docs/images/tray-number-only.png) | ![Short name with the mouse](docs/images/tray-short-name.png) |
 
-> **Status: 0.1.3.** Windows only, mice on USB 2.4 GHz receivers. See [CHANGELOG.md](CHANGELOG.md).
+> **Status: 0.2.0.** Windows only, mice on USB 2.4 GHz receivers. See [CHANGELOG.md](CHANGELOG.md).
 >
 > Repository: <https://github.com/best-chanathip/wireless-mouse-battery-inspector> · [Issues](https://github.com/best-chanathip/wireless-mouse-battery-inspector/issues) · [Releases](https://github.com/best-chanathip/wireless-mouse-battery-inspector/releases)
 
@@ -36,6 +36,9 @@ your settings are kept. To remove it: **Settings → Apps → Wireless Mouse Bat
   Grey means the value is old (the mouse is asleep or out of range), and the last known value is still shown.
 - **Hover for details:** the tooltip shows the mouse name, level and status.
 - **Several brands at once:** Logitech (HID++ receivers such as Bolt) and Compx-based receivers.
+- **Low-battery notifications:** a Windows notification when a mouse drops to your threshold (default 20 %). It is
+  shown once per discharge, only for mice shown in the tray, and not while charging; you get another one only after
+  the level has gone back above the threshold. Click it to open the main window.
 - **Runs quietly in the background:** refreshes every 60 s by default and notices when a receiver is plugged in or
   removed. It can start with Windows.
 - **Local and safe:** no account, no internet, no telemetry. It only sends read-only battery queries to devices it
@@ -114,6 +117,8 @@ an artifact.
   - **Show percentage number:** shows the number below the picture.
   - **Show short name:** shows the short name with the picture.
   - **Color by level**, **Refresh every (seconds)**, **Start with Windows**.
+  - **Windows notification when battery is at or below N %:** low-battery alerts; **Test** shows a sample
+    notification (if nothing appears, check Focus assist / Do not disturb and *Settings → System → Notifications*).
 - Changes apply immediately and are saved to `%LOCALAPPDATA%\WirelessMouseBatteryHub\config.json`.
 - Only one copy runs at a time; starting it again just opens the window.
 
@@ -154,7 +159,9 @@ Device ids are short hashes; serial numbers are never shown.
 - A Logitech mouse that is asleep when the app starts appears within 5 minutes or as soon as it wakes and a receiver
   event occurs.
 - Compx mice are identified by the receiver's USB port; moving the receiver to another port creates a new entry.
-- No low-battery notifications yet (planned).
+- The level can move in steps (for example 100 → 95) instead of 1 % at a time. The app shows the number the mouse
+  reports without rounding; the step size comes from the mouse firmware. Charging state and level also change only on
+  the next refresh (every 60 s by default).
 - The installer script has not been tested end-to-end yet.
 
 ## How it works

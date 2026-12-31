@@ -78,6 +78,6 @@ public enum TrayPicture { Mouse, Battery, None }
 
 public sealed class NotificationConfig
 {
-    public bool Enabled { get; set; }
+    public bool Enabled { get; set; } = true;
     public int LowBatteryThreshold { get; set; } = 20;
 }

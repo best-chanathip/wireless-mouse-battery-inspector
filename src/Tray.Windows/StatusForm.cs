@@ -33,6 +33,8 @@ internal sealed class StatusForm : Form
     private readonly CheckBox _showShort = new() { Text = "Show short name on tray icon", AutoSize = true };
     private readonly CheckBox _colored = new() { Text = "Color by level (green > 75 · yellow > 50 · orange > 25 · red ≤ 25 · blue = charging)", AutoSize = true };
     private readonly CheckBox _startup = new() { Text = "Start with Windows", AutoSize = true };
+    private readonly CheckBox _notify = new() { Text = "Windows notification when battery is at or below", AutoSize = true, Anchor = AnchorStyles.Left };
+    private readonly NumericUpDown _threshold = new() { Minimum = 1, Maximum = 99, Width = 56, Anchor = AnchorStyles.Left };
     private readonly Label _footer = new() { AutoSize = false, AutoEllipsis = true, Dock = DockStyle.Fill, Height = 22, ForeColor = SystemColors.GrayText, TextAlign = ContentAlignment.MiddleLeft };
     private bool _updating;
 
@@ -198,6 +200,13 @@ internal sealed class StatusForm : Form
         t.Controls.Add(_interval, 1, row++);
         t.Controls.Add(_startup, 0, row);
         t.SetColumnSpan(_startup, 2);
+        row++;
+        var testNotify = new Button { Text = "Test", AutoSize = true, Anchor = AnchorStyles.Left };
+        testNotify.Click += (_, _) => _app.ShowTestNotification();
+        var notifyRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Padding.Empty };
+        notifyRow.Controls.AddRange([_notify, _threshold, new Label { Text = "%", AutoSize = true, Anchor = AnchorStyles.Left }, testNotify]);
+        t.Controls.Add(notifyRow, 0, row);
+        t.SetColumnSpan(notifyRow, 2);
         box.Controls.Add(t);
 
         _picture.SelectedIndexChanged += (_, _) =>
@@ -209,6 +218,12 @@ internal sealed class StatusForm : Form
         _showShort.CheckedChanged += (_, _) => Change(c => c.Appearance.ShowShortName = _showShort.Checked);
         _colored.CheckedChanged += (_, _) => Change(c => c.Appearance.ColorCoded = _colored.Checked);
         _interval.ValueChanged += (_, _) => Change(c => c.PollIntervalSeconds = (int)_interval.Value);
+        _notify.CheckedChanged += (_, _) =>
+        {
+            _threshold.Enabled = _notify.Checked;
+            Change(c => c.Notifications.Enabled = _notify.Checked);
+        };
+        _threshold.ValueChanged += (_, _) => Change(c => c.Notifications.LowBatteryThreshold = (int)_threshold.Value);
         _startup.CheckedChanged += (_, _) =>
         {
             if (_updating) return;
@@ -251,6 +266,9 @@ internal sealed class StatusForm : Form
         _picture.SelectedIndex = Math.Max(0, Array.FindIndex(Pictures, p => p.Value == a.Picture));
         _showShort.Checked = a.ShowShortName;
         _colored.Checked = a.ColorCoded;
+        _notify.Checked = _app.Config.Notifications.Enabled;
+        _threshold.Value = _app.Config.Notifications.LowBatteryThreshold;
+        _threshold.Enabled = _notify.Checked;
         _updating = false;
         UpdatePercentageCheckbox();
         SyncStartupCheckbox();
